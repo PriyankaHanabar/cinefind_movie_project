@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block body %}
+<h2>Patients</h2>
+<form class="d-flex gap-2 mb-3">
+<input name="q" class="form-control" placeholder="Search name" value="{{ s }}">
+<select name="cluster" class="form-select"><option value="">All clusters</option>
+{% for l in labels %}<option value="{{ loop.index0 }}" {{ 'selected' if c==loop.index0|string }}>{{ l }}</option>{% endfor %}</select>
+<button class="btn btn-primary">Filter</button></form>
+<div class="table-responsive"><table class="table table-striped">
+<tr><th>Name</th><th>Age</th><th>Visits</th><th>Cost</th><th>Cluster</th><th>Actions</th></tr>
+{% for r in rows %}<tr><td>{{ r.name }}</td><td>{{ r.age }}</td><td>{{ r.visits }}</td><td>{{ r.cost }}</td>
+<td>{{ r.cluster }}: {{ labels[r.cluster] }}</td>
+<td><a href="/edit/{{ r.id }}" class="btn btn-sm btn-warning">Edit</a>
+<form method="post" action="/delete/{{ r.id }}" class="d-inline" onsubmit="return confirm('Delete this patient?')"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="btn btn-sm btn-danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="6">No patients found.</td></tr>{% endfor %}
+</table></div>
+{% if n>1 %}<a href="{{ url_for('patients', q=s, cluster=c, page=n-1) }}">Previous</a>{% endif %}
+Page {{ n }} of {{ pages }}
+{% if n<pages %}<a href="{{ url_for('patients', q=s, cluster=c, page=n+1) }}">Next</a>{% endif %}
+{% endblock %}

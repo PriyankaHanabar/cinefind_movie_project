@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<h2>Cluster assignments</h2>
+<ul>{% for r in stats %}<li>Cluster {{ r.cluster }}: {{ labels[r.cluster] }} ({{ r.n }} patients). <a href="/patients?cluster={{ r.cluster }}">View</a></li>{% endfor %}</ul>
+<h4>Visits and cost</h4><canvas id="scatter"></canvas>
+<h4 class="mt-4">Elbow Method</h4><canvas id="elbow"></canvas>
+{% endblock %}
+{% block js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const points={{ points|tojson }}, names={{ labels|tojson }}, wcss={{ elbow|tojson }};
+new Chart(document.getElementById('scatter'),{type:'scatter',data:{datasets:names.map((n,i)=>({label:n,
+backgroundColor:['#4338ca','#0d9488','#f59e0b'][i],data:points.filter(p=>p.c===i)}))},
+options:{scales:{x:{title:{display:true,text:'Visits'}},y:{title:{display:true,text:'Cost'}}}}});
+new Chart(document.getElementById('elbow'),{type:'line',data:{labels:wcss.map((_,i)=>i+1),
+datasets:[{label:'Inertia by number of clusters',data:wcss,borderColor:'#4338ca'}]}});
+</script>
+{% endblock %}

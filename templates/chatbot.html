@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h2>Chatbot</h2>
+<form method="post" class="card p-3"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<select name="question" class="form-select mb-2">
+{% for t in ['What is patient segmentation?','What is K-Means?','Which cluster does this patient belong to?','What does each cluster represent?','How many patients are registered?'] %}<option>{{ t }}</option>{% endfor %}</select>
+<select name="pid" class="form-select mb-2"><option value="">Patient (if needed)</option>
+{% for p in people %}<option value="{{ p.id }}">{{ p.name }} (#{{ p.id }})</option>{% endfor %}</select>
+<button class="btn btn-primary">Ask</button></form>
+{% if ans %}<div class="alert alert-success mt-3">{{ ans }}</div>{% endif %}
+{% endblock %}
